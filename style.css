@@ -9,6 +9,7 @@
   --muted:#8c8c8c;
   --danger:#ff6b6b;
 }
+[hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text);
   font-family:Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -137,3 +138,9 @@ input{font:inherit;color:inherit}
 .limit-note{margin:0;padding:0 0 14px;font-size:13px;line-height:1.4;color:#c9a227}
 .hero{padding-top:28px;padding-bottom:16px;min-height:200px}
 .cta{margin-top:40px}
+
+.product-name em{font-style:normal;color:#b79bff;font-size:13px}
+.product-sum{align-self:flex-start;padding:4px 12px 4px 0;border-bottom:2px dashed #7a4fe0;transition:border-color .15s}
+.product:hover .product-sum{border-bottom-style:solid}
+.product:focus-within .product-sum{border-bottom:2px solid #b79bff}
+.product-sum .pencil{align-self:center;color:#b79bff;flex:none;margin-left:2px}

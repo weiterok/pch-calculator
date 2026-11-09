@@ -90,7 +90,7 @@
     $('limitRow').hidden = !state.custom;
     var ignored = state.custom && state.payments > state.free;
     $('limitNote').hidden = !ignored;
-    $('limitNote').textContent = 'Ліміт враховується, лише коли платежів не більше, ніж безкоштовних від магазину (' + state.free + '). Зараз перший платіж = сума / кількість платежів.';
+    $('limitNote').textContent = 'Ліміт діє, лише якщо платежів не більше ' + state.free + ' (безкоштовні від магазину).';
 
     hero.classList.toggle('invalid', !!r.error);
     $('error').hidden = !r.error;
