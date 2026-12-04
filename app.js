@@ -124,7 +124,10 @@
     sum.innerHTML = html;
   }
 
-  function set(key, v) { state[key] = v; render(); }
+  var Stats = root.PchStats || { send: function () {}, calc: function () {} };
+  function track() { if (!calc(state, RATES).error) Stats.calc(state); }
+
+  function set(key, v) { state[key] = v; render(); track(); }
 
   function bindMoney(el, key, fallback) {
     el.addEventListener('input', function () {
@@ -132,6 +135,7 @@
       fitInput(el);
       state[key] = parseNum(el.value);
       render();
+      track();
     });
     el.addEventListener('focus', function () { setTimeout(function () { el.select(); }, 0); });
     el.addEventListener('blur', function () {
@@ -165,10 +169,14 @@
   holdRepeat($('xMinus'), function () { if (state.free > 3) set('free', state.free - 1); });
   holdRepeat($('xPlus'), function () { if (state.free < 24) set('free', state.free + 1); });
 
-  $('custom').addEventListener('change', function (e) { set('custom', e.target.checked); });
+  $('custom').addEventListener('change', function (e) {
+    set('custom', e.target.checked);
+    Stats.send('toggle_custom', { on: e.target.checked });
+  });
 
   var sheet = $('sheet'), scrim = $('scrim');
   function openSheet() {
+    Stats.send('open_sheet');
     scrim.hidden = false;
     requestAnimationFrame(function () { scrim.classList.add('show'); sheet.classList.add('show'); });
     sheet.setAttribute('aria-hidden', 'false');
