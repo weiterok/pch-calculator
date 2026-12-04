@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111111">
+<title>Статистика — Покупка частинами</title>
+<style>
+:root{--bg:#111;--card:#2a2a2a;--card2:#383838;--purple:#7a4fe0;--text:#fff;--muted:#8c8c8c;--danger:#ff6b6b}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+.wrap{max-width:880px;margin:0 auto;padding:28px 16px 48px}
+h1{margin:0 0 4px;font-size:26px;letter-spacing:-.2px}
+h2{margin:0 0 14px;font-size:15px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sub{color:var(--muted);font-size:14px;margin:0 0 22px}
+.login{max-width:340px;margin:18vh auto 0;background:var(--card);border-radius:22px;padding:24px}
+.login h1{font-size:22px;margin-bottom:16px}
+.login input{width:100%;background:var(--card2);border:0;border-radius:14px;padding:14px 16px;outline:none;margin-bottom:12px}
+.btn{background:var(--purple);border:0;border-radius:14px;padding:14px 16px;font-weight:600;cursor:pointer;width:100%}
+.btn:disabled{opacity:.5}
+.err{color:var(--danger);font-size:14px;margin:0 0 12px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px}
+.seg button{background:none;border:0;padding:8px 14px;border-radius:9px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--purple);color:#fff}
+.link{background:none;border:0;color:var(--muted);cursor:pointer;text-decoration:underline;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:20px}
+.tile{background:var(--card);border-radius:18px;padding:16px}
+.tile b{display:block;font-size:28px;letter-spacing:-.5px}
+.tile span{color:var(--muted);font-size:13px}
+.card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}}
+.hrow{display:grid;grid-template-columns:96px 1fr 44px;align-items:center;gap:10px;margin:7px 0;font-size:14px}
+.hrow i{display:block;height:10px;border-radius:5px;background:var(--purple);min-width:2px}
+.hrow em{font-style:normal;color:var(--muted);text-align:right}
+.chart{display:flex;align-items:flex-end;gap:3px;height:140px}
+.chart div{flex:1;background:var(--purple);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.chart div.z{background:var(--card2)}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.empty{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form class="login" id="login">
+    <h1>Статистика</h1>
+    <p class="err" id="err" hidden></p>
+    <input id="pw" type="password" placeholder="Пароль" autocomplete="current-password" autofocus>
+    <button class="btn" id="go" type="submit">Увійти</button>
+  </form>
+
+  <div id="board" hidden>
+    <div class="bar">
+      <div>
+        <h1>Покупка частинами</h1>
+        <p class="sub" style="margin:0">Статистика використання калькулятора</p>
+      </div>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="seg" id="range">
+          <button data-d="7">7 дн.</button>
+          <button data-d="30" class="on">30 дн.</button>
+          <button data-d="90">90 дн.</button>
+        </div>
+        <button class="link" id="logout">Вийти</button>
+      </div>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="card">
+      <h2>Сесії по днях</h2>
+      <div class="chart" id="daily"></div>
+      <div class="axis"><span id="d0"></span><span id="d1"></span></div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><h2>Кількість платежів</h2><div id="payments"></div></div>
+      <div class="card"><h2>Безкоштовних платежів</h2><div id="free"></div></div>
+      <div class="card"><h2>Сума товару</h2><div id="amounts"></div></div>
+      <div class="card"><h2>Кастомний перший платіж</h2><div id="custom"></div></div>
+    </div>
+    <p class="sub" id="note"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var URL_ = 'https://horjrhabbikjquxsprot.supabase.co/rest/v1/rpc/pch_stats_summary';
+  var KEY = 'sb_publishable_rXECN_5mGHcjiba9gyJtJg_4evuk-ZS';
+  var $ = function (id) { return document.getElementById(id); };
+  var days = 30;
+
+  function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function pct(a, b) { return b ? Math.round(a / b * 100) + '%' : '—'; }
+
+  function load(pw) {
+    return fetch(URL_, {
+      method: 'POST',
+      headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_password: pw, p_days: days })
+    }).then(function (r) {
+      if (r.status === 401 || r.status === 403) throw new Error('Невірний пароль');
+      if (!r.ok) throw new Error('Помилка сервера (' + r.status + ')');
+      return r.json();
+    });
+  }
+
+  function hbars(el, rows, labelOf) {
+    el.textContent = '';
+    if (!rows.length) { el.innerHTML = '<p class="empty">Поки немає даних</p>'; return; }
+    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }));
+    rows.forEach(function (r) {
+      var row = document.createElement('div'); row.className = 'hrow';
+      var l = document.createElement('span'); l.textContent = labelOf(r);
+      var bar = document.createElement('div'); var i = document.createElement('i');
+      i.style.width = (r.n / max * 100) + '%'; bar.appendChild(i);
+      var n = document.createElement('em'); n.textContent = r.n;
+      row.appendChild(l); row.appendChild(bar); row.appendChild(n);
+      el.appendChild(row);
+    });
+  }
+
+  function render(d) {
+    var t = d.totals;
+    var tiles = [
+      [fmt(t.sessions), 'сесій'],
+      [fmt(t.calcs), 'розрахунків'],
+      [pct(t.calc_sessions, t.sessions), 'рахували щось'],
+      [pct(t.open_sheet_sessions, t.sessions), 'відкрили підсумок'],
+      [pct(t.custom_sessions, t.sessions), 'вмикали кастомний'],
+      [d.amount.median ? fmt(d.amount.median) + ' ₴' : '—', 'медіанна сума']
+    ];
+    var box = $('tiles'); box.textContent = '';
+    tiles.forEach(function (x) {
+      var el = document.createElement('div'); el.className = 'tile';
+      var b = document.createElement('b'); b.textContent = x[0];
+      var s = document.createElement('span'); s.textContent = x[1];
+      el.appendChild(b); el.appendChild(s); box.appendChild(el);
+    });
+
+    var ch = $('daily'); ch.textContent = '';
+    var max = Math.max(1, Math.max.apply(null, d.daily.map(function (x) { return x.sessions; })));
+    d.daily.forEach(function (x) {
+      var b = document.createElement('div');
+      b.style.height = (x.sessions / max * 100) + '%';
+      if (!x.sessions) b.className = 'z';
+      b.title = x.day + ': ' + x.sessions + ' сес., ' + x.calcs + ' розр.';
+      ch.appendChild(b);
+    });
+    $('d0').textContent = d.daily.length ? d.daily[0].day : '';
+    $('d1').textContent = d.daily.length ? d.daily[d.daily.length - 1].day : '';
+
+    hbars($('payments'), d.payments, function (r) { return r.v + ' пл.'; });
+    hbars($('free'), d.free, function (r) { return r.v + ' пл.'; });
+    hbars($('amounts'), d.amount_buckets, function (r) { return r.label; });
+    hbars($('custom'), [{ l: 'Звичайний', n: d.custom.off }, { l: 'Кастомний', n: d.custom.on }].filter(function (x) { return x.n; }),
+      function (r) { return r.l; });
+    $('note').textContent = 'Сесія = одна вкладка браузера. Розрахунок = стабільний стан калькулятора після змін (з паузою 1,5 с). Дні за київським часом.';
+  }
+
+  function show(pw) {
+    $('go').disabled = true;
+    return load(pw).then(function (d) {
+      sessionStorage.setItem('pch_dash_pw', pw);
+      $('login').hidden = true; $('board').hidden = false;
+      render(d);
+    }).catch(function (e) {
+      sessionStorage.removeItem('pch_dash_pw');
+      $('board').hidden = true; $('login').hidden = false;
+      $('err').textContent = e.message; $('err').hidden = false;
+    }).then(function () { $('go').disabled = false; });
+  }
+
+  $('login').addEventListener('submit', function (e) {
+    e.preventDefault(); $('err').hidden = true; show($('pw').value);
+  });
+  $('range').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    days = +b.dataset.d;
+    [].forEach.call($('range').children, function (x) { x.classList.toggle('on', x === b); });
+    show(sessionStorage.getItem('pch_dash_pw') || '');
+  });
+  $('logout').addEventListener('click', function () {
+    sessionStorage.removeItem('pch_dash_pw'); $('pw').value = '';
+    $('board').hidden = true; $('login').hidden = false;
+  });
+
+  var saved = sessionStorage.getItem('pch_dash_pw');
+  if (saved) show(saved);
+})();
+</script>
+</body>
+</html>
