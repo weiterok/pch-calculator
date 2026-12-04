@@ -135,6 +135,7 @@ input{font:inherit;color:inherit}
 .custom-card .row + .row{border-top:1px solid #3a3a3c}
 .custom-card .row{border-bottom:0}
 .custom-card .limit-input{background:var(--card2)}
+.custom-card .mini-stepper{background:#1c1c1e;flex:none}
 .limit-note{margin:0;padding:0 0 14px;font-size:13px;line-height:1.4;color:#c9a227}
 .hero{padding-top:28px;padding-bottom:16px;min-height:200px}
 .cta{margin-top:40px}

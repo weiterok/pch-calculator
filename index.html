@@ -31,11 +31,19 @@
 
   <section class="custom-card">
     <div class="row">
-      <div class="row-text"><b>Кастомний перший платіж</b><span>Клієнт сам обирає суму першого платежу</span></div>
+      <div class="row-text"><b>Платежів без комісії від магазину</b><span>Від 3 до 24</span></div>
+      <div class="mini-stepper">
+        <button class="mini" id="xMinus" aria-label="Менше">−</button>
+        <output id="xVal">3</output>
+        <button class="mini" id="xPlus" aria-label="Більше">+</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="row-text"><b>Кастомний перший платіж</b><span>Скільки Клієнт має доплатити власних коштів для оформлення ПЧ</span></div>
       <label class="switch"><input type="checkbox" id="custom"><i></i></label>
     </div>
     <div class="row limit" id="limitRow" hidden>
-      <div class="row-text"><b>Ліміт клієнта</b><span>Скільки він готовий розбити на частини</span></div>
+      <div class="row-text"><b>Ліміт ПЧ</b><span>Поточний ліміт ПЧ на маркеті</span></div>
       <span class="limit-input"><input id="limit" type="text" inputmode="decimal" autocomplete="off" value="25 000"><span>₴</span></span>
     </div>
     <p class="limit-note" id="limitNote" hidden></p>
@@ -47,24 +55,13 @@
     <button class="round dark" id="plus" aria-label="Більше платежів"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M5 12h14M12 5v14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </section>
 
-  <button class="cta" id="openSheet">Параметри та підсумок</button>
+  <button class="cta" id="openSheet">Підсумок</button>
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
 <aside class="sheet" id="sheet" aria-hidden="true">
   <div class="grab"></div>
-  <h2>Параметри</h2>
-
-  <div class="row">
-    <div class="row-text"><b>Платежів без комісії від магазину</b><span>Від 3 до 24</span></div>
-    <div class="mini-stepper">
-      <button class="mini" id="xMinus" aria-label="Менше">−</button>
-      <output id="xVal">3</output>
-      <button class="mini" id="xPlus" aria-label="Більше">+</button>
-    </div>
-  </div>
-
-  <h2 class="sum-h">Підсумок</h2>
+  <h2>Підсумок</h2>
   <dl class="sum" id="sum"></dl>
 </aside>
 
